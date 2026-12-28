@@ -622,9 +622,23 @@ html, body {
   gap: 6px;
   padding: 3px 10px;
   border-radius: 999px;
+  font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   border: 1px solid transparent;
+}
+
+.quote-cat-badge.clickable {
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.15s;
+}
+
+.quote-cat-badge.clickable:hover {
+  filter: brightness(0.95);
+}
+
+.quote-cat-badge.clickable:active {
+  transform: scale(0.95);
 }
 
 .quote-cat-badge .dot {

@@ -454,12 +454,19 @@ function renderQuotes() {
         ? `<div class="quote-note"><span class="quote-note-label">心得</span>${highlightText(quote.note.trim(), q)}</div>`
         : '';
 
-      return `<article class="quote-card" data-quote-id="${escapeHtml(quote.id)}">
-        <div class="quote-card-head">
-          <span class="quote-cat-badge" style="${badgeStyle}">
+      const badgeHtml = cat
+        ? `<button type="button" class="quote-cat-badge clickable" data-action="filter-category" data-cat-id="${escapeHtml(cat.id)}" style="${badgeStyle}" title="查看「${escapeHtml(catName)}」分類">
             <span class="dot" style="background:${escapeHtml(catColor)}"></span>
             ${escapeHtml(catName)}
-          </span>
+          </button>`
+        : `<span class="quote-cat-badge" style="${badgeStyle}">
+            <span class="dot" style="background:${escapeHtml(catColor)}"></span>
+            ${escapeHtml(catName)}
+          </span>`;
+
+      return `<article class="quote-card" data-quote-id="${escapeHtml(quote.id)}">
+        <div class="quote-card-head">
+          ${badgeHtml}
           <div class="quote-head-right">
             <span class="quote-date">${formatDate(quote.createdAt)}</span>
             <button type="button" class="star-btn ${quote.favorite ? 'active' : ''}" data-action="toggle-favorite" aria-label="${quote.favorite ? '取消收藏' : '加入收藏'}" title="${quote.favorite ? '取消收藏' : '加入收藏'}">
@@ -966,6 +973,20 @@ async function handleQuotesListClick(e) {
   if (!quote) return;
 
   const action = btn.dataset.action;
+
+  if (action === 'filter-category') {
+    const targetCatId = btn.dataset.catId;
+    if (targetCatId && getActiveCategories().some((c) => c.id === targetCatId)) {
+      uiState.activeCategory = targetCatId;
+      uiState.searchQuery = '';
+      els.searchInput.value = '';
+      els.searchClearBtn.classList.add('hidden');
+      renderCategoryTabs();
+      renderQuotes();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    return;
+  }
 
   if (action === 'toggle-favorite') {
     quote.favorite = !quote.favorite;
