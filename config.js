@@ -2,7 +2,7 @@
 // 如果你要部署到自己的網址（例如 GitHub Pages / Vercel / Netlify），
 // 可以直接把申請好的 Google OAuth Client ID 填在這裡，這樣每台手機打開就不用再手動貼上。
 // 留空也沒關係，App 內的「雲端同步設定」頁一樣可以隨時貼上並儲存在本機。
-export const DEFAULT_GOOGLE_CLIENT_ID = '';
+export const DEFAULT_GOOGLE_CLIENT_ID = '1067050972269-hap3pkc48jejkpabb05o06hrhl2mn0gc.apps.googleusercontent.com';
 
 // 存在你 Google 雲端硬碟根目錄的備份檔名
 export const DRIVE_BACKUP_FILENAME = '拾句集_備份.json';
