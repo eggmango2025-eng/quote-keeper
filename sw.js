@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shiju-quote-keeper-v3';
+const CACHE_NAME = 'shiju-quote-keeper-v5';
 const APP_SHELL = [
   './',
   './index.html',

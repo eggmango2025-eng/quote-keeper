@@ -44,7 +44,18 @@ const els = {
   openSettingsBtn: document.getElementById('open-settings-btn'),
   searchInput: document.getElementById('search-input'),
   searchClearBtn: document.getElementById('search-clear-btn'),
-  categoryTabs: document.getElementById('category-tabs'),
+  categoryPickerBtn: document.getElementById('category-picker-btn'),
+  categoryPickerDot: document.getElementById('category-picker-dot'),
+  categoryPickerLabel: document.getElementById('category-picker-label'),
+  categoryPickerCount: document.getElementById('category-picker-count'),
+  favoriteFilterBtn: document.getElementById('favorite-filter-btn'),
+  favoriteFilterCount: document.getElementById('favorite-filter-count'),
+  openCategoryManagerBtn: document.getElementById('open-category-manager-btn'),
+  categoryPickerModal: document.getElementById('category-picker-modal'),
+  pickerManageCatsBtn: document.getElementById('picker-manage-cats-btn'),
+  catSearchWrap: document.getElementById('cat-search-wrap'),
+  catSearchInput: document.getElementById('cat-search-input'),
+  categoryGridList: document.getElementById('category-grid-list'),
   resultSummary: document.getElementById('result-summary'),
   sortSelect: document.getElementById('sort-select'),
   quotesList: document.getElementById('quotes-list'),
@@ -247,28 +258,104 @@ function renderCategoryTabs() {
     uiState.activeCategory = 'ALL';
   }
 
-  const tabsHtml = [
-    `<button type="button" class="cat-tab ${uiState.activeCategory === 'ALL' ? 'active' : ''}" data-cat="ALL">
-      <span>全部</span>
-      <span class="cat-count">${quotes.length}</span>
-    </button>`,
-    `<button type="button" class="cat-tab ${uiState.activeCategory === 'FAVORITES' ? 'active' : ''}" data-cat="FAVORITES">
-      <span>★ 收藏</span>
-      <span class="cat-count">${favoriteCount}</span>
-    </button>`,
-    ...categories.map((cat) => {
-      const active = uiState.activeCategory === cat.id ? 'active' : '';
-      const count = countByCat.get(cat.id) || 0;
-      return `<button type="button" class="cat-tab ${active}" data-cat="${escapeHtml(cat.id)}">
-        <span class="cat-dot" style="background:${escapeHtml(cat.color)}"></span>
-        <span>${escapeHtml(cat.name)}</span>
-        <span class="cat-count">${count}</span>
-      </button>`;
-    }),
-    `<button type="button" class="cat-tab manage-btn" id="open-category-manager-tab">＋ 管理分類</button>`
-  ].join('');
+  // Update top dropdown trigger button
+  if (uiState.activeCategory === 'ALL') {
+    els.categoryPickerDot.style.background = 'var(--accent)';
+    els.categoryPickerLabel.textContent = '全部分類';
+    els.categoryPickerCount.textContent = String(quotes.length);
+    els.categoryPickerBtn.classList.remove('has-filter');
+  } else if (uiState.activeCategory === 'FAVORITES') {
+    els.categoryPickerDot.style.background = '#D1922D';
+    els.categoryPickerLabel.textContent = '★ 精選收藏';
+    els.categoryPickerCount.textContent = String(favoriteCount);
+    els.categoryPickerBtn.classList.add('has-filter');
+  } else {
+    const activeCat = categories.find((c) => c.id === uiState.activeCategory);
+    els.categoryPickerDot.style.background = activeCat?.color || 'var(--accent)';
+    els.categoryPickerLabel.textContent = activeCat?.name || '未分類';
+    els.categoryPickerCount.textContent = String(countByCat.get(uiState.activeCategory) || 0);
+    els.categoryPickerBtn.classList.add('has-filter');
+  }
 
-  els.categoryTabs.innerHTML = tabsHtml;
+  // Update quick favorites toggle
+  const isFavActive = uiState.activeCategory === 'FAVORITES';
+  els.favoriteFilterBtn.classList.toggle('active', isFavActive);
+  els.favoriteFilterBtn.setAttribute('aria-pressed', String(isFavActive));
+  els.favoriteFilterCount.textContent = String(favoriteCount);
+
+  // If category picker modal is currently open, refresh its grid too
+  if (!els.categoryPickerModal.classList.contains('hidden')) {
+    renderCategoryPickerGrid();
+  }
+}
+
+function renderCategoryPickerGrid() {
+  const categories = getActiveCategories();
+  const quotes = getActiveQuotes();
+  const favoriteCount = quotes.filter((q) => q.favorite).length;
+  const countByCat = new Map();
+  for (const q of quotes) {
+    countByCat.set(q.categoryId, (countByCat.get(q.categoryId) || 0) + 1);
+  }
+
+  // Show search bar automatically when there are 6+ categories
+  const showSearch = categories.length >= 6;
+  els.catSearchWrap.classList.toggle('hidden', !showSearch);
+  const keyword = showSearch ? (els.catSearchInput.value || '').trim().toLowerCase() : '';
+
+  const tiles = [];
+
+  if (!keyword || '全部分類'.includes(keyword)) {
+    const active = uiState.activeCategory === 'ALL';
+    tiles.push(`<button type="button" class="cat-grid-tile ${active ? 'active' : ''}" data-pick-filter="ALL">
+      <div class="cat-grid-tile-top">
+        <span class="cat-grid-dot" style="background:var(--accent)"></span>
+        ${active ? '<span class="cat-grid-check">✓</span>' : ''}
+      </div>
+      <span class="cat-grid-name">全部分類</span>
+      <span class="cat-grid-count">${quotes.length} 則</span>
+    </button>`);
+  }
+
+  if (!keyword || '精選收藏'.includes(keyword)) {
+    const active = uiState.activeCategory === 'FAVORITES';
+    tiles.push(`<button type="button" class="cat-grid-tile ${active ? 'active' : ''}" data-pick-filter="FAVORITES">
+      <div class="cat-grid-tile-top">
+        <span class="cat-grid-dot" style="background:#D1922D"></span>
+        ${active ? '<span class="cat-grid-check">✓</span>' : ''}
+      </div>
+      <span class="cat-grid-name">★ 精選收藏</span>
+      <span class="cat-grid-count">${favoriteCount} 則</span>
+    </button>`);
+  }
+
+  const filteredCats = keyword
+    ? categories.filter((c) => c.name.toLowerCase().includes(keyword))
+    : categories;
+
+  for (const cat of filteredCats) {
+    const active = uiState.activeCategory === cat.id;
+    const count = countByCat.get(cat.id) || 0;
+    tiles.push(`<button type="button" class="cat-grid-tile ${active ? 'active' : ''}" data-pick-filter="${escapeHtml(cat.id)}">
+      <div class="cat-grid-tile-top">
+        <span class="cat-grid-dot" style="background:${escapeHtml(cat.color)}"></span>
+        ${active ? '<span class="cat-grid-check">✓</span>' : ''}
+      </div>
+      <span class="cat-grid-name">${escapeHtml(cat.name)}</span>
+      <span class="cat-grid-count">${count} 則</span>
+    </button>`);
+  }
+
+  els.categoryGridList.innerHTML = tiles.length > 0
+    ? tiles.join('')
+    : `<div class="cat-grid-empty">找不到包含「${escapeHtml(keyword)}」的分類</div>`;
+}
+
+function openCategoryPickerModal() {
+  els.catSearchInput.value = '';
+  renderCategoryPickerGrid();
+  els.categoryPickerBtn.setAttribute('aria-expanded', 'true');
+  openModal(els.categoryPickerModal);
 }
 
 function getFilteredQuotes() {
@@ -481,6 +568,9 @@ function openModal(modalEl) {
 
 function closeModal(modalEl) {
   modalEl.classList.add('hidden');
+  if (modalEl === els.categoryPickerModal) {
+    els.categoryPickerBtn.setAttribute('aria-expanded', 'false');
+  }
   const anyOpen = document.querySelector('.modal-backdrop:not(.hidden)');
   if (!anyOpen) {
     document.body.style.overflow = '';
@@ -941,18 +1031,29 @@ function bindEvents() {
     renderQuotes();
   });
 
-  // Category Tabs
-  els.categoryTabs.addEventListener('click', (e) => {
-    const manageBtn = e.target.closest('#open-category-manager-tab');
-    if (manageBtn) {
-      openCategoryModal();
-      return;
-    }
-    const tab = e.target.closest('.cat-tab[data-cat]');
-    if (!tab) return;
-    uiState.activeCategory = tab.dataset.cat;
+  // Category Filter Bar & Grid Picker Modal
+  els.categoryPickerBtn.addEventListener('click', openCategoryPickerModal);
+  els.openCategoryManagerBtn.addEventListener('click', openCategoryModal);
+  els.favoriteFilterBtn.addEventListener('click', () => {
+    uiState.activeCategory = uiState.activeCategory === 'FAVORITES' ? 'ALL' : 'FAVORITES';
     renderCategoryTabs();
     renderQuotes();
+  });
+
+  els.catSearchInput.addEventListener('input', renderCategoryPickerGrid);
+
+  els.categoryGridList.addEventListener('click', (e) => {
+    const tile = e.target.closest('[data-pick-filter]');
+    if (!tile) return;
+    uiState.activeCategory = tile.dataset.pickFilter;
+    closeModal(els.categoryPickerModal);
+    renderCategoryTabs();
+    renderQuotes();
+  });
+
+  els.pickerManageCatsBtn.addEventListener('click', () => {
+    closeModal(els.categoryPickerModal);
+    openCategoryModal();
   });
 
   // Quote List Actions
@@ -1051,7 +1152,7 @@ function bindEvents() {
     });
   });
 
-  [els.quoteModal, els.categoryModal, els.syncModal].forEach((modal) => {
+  [els.quoteModal, els.categoryPickerModal, els.categoryModal, els.syncModal].forEach((modal) => {
     modal.addEventListener('click', (e) => {
       if (e.target === modal) closeModal(modal);
     });

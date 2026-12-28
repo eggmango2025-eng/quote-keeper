@@ -10,9 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="拾句">
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
-  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest?v=4">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=4">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=4">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=4">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
@@ -74,9 +75,35 @@
         </div>
       </div>
 
-      <!-- Category Chips Bar -->
+      <!-- Category Filter Bar (Dropdown Trigger + Quick Favorites) -->
       <nav class="category-bar" aria-label="分類篩選">
-        <div class="category-scroll" id="category-tabs"></div>
+        <div class="filter-bar">
+          <button
+            type="button"
+            class="cat-dropdown-btn"
+            id="category-picker-btn"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+          >
+            <span class="cat-dropdown-left">
+              <span class="cat-dot" id="category-picker-dot"></span>
+              <span class="cat-dropdown-label" id="category-picker-label">全部分類</span>
+              <span class="cat-dropdown-count" id="category-picker-count">0</span>
+            </span>
+            <svg class="cat-dropdown-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+
+          <button type="button" class="quick-filter-btn" id="favorite-filter-btn" aria-pressed="false" title="僅看精選收藏">
+            <span>★ 收藏</span>
+            <span class="quick-filter-count" id="favorite-filter-count">0</span>
+          </button>
+
+          <button type="button" class="quick-manage-btn" id="open-category-manager-btn" title="新增或編輯分類">
+            管理
+          </button>
+        </div>
       </nav>
     </header>
 
@@ -183,6 +210,42 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Category Picker Grid Modal -->
+  <div class="modal-backdrop hidden" id="category-picker-modal" role="dialog" aria-modal="true" aria-labelledby="category-picker-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="category-picker-modal-title">選擇分類</h2>
+        <div class="modal-header-right">
+          <button type="button" class="text-btn" id="picker-manage-cats-btn">＋ 管理分類</button>
+          <button type="button" class="icon-btn" data-close-modal="category-picker-modal" aria-label="關閉">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="search-box hidden" id="cat-search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="cat-search-input"
+            placeholder="快速搜尋分類名稱…"
+            autocomplete="off"
+            aria-label="搜尋分類名稱"
+          >
+        </div>
+
+        <div class="category-picker-grid" id="category-grid-list"></div>
+      </div>
     </div>
   </div>
 
