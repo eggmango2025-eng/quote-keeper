@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shiju-quote-keeper-v6';
+const CACHE_NAME = 'shiju-quote-keeper-v7';
 const APP_SHELL = [
   './',
   './index.html',
@@ -49,22 +49,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin app shell: cache-first with background refresh
+  // Same-origin app shell: network-first so updates apply immediately, fallback to cache offline
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && response.status === 200) {
-              const clone = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
-      })
+      fetch(request, { cache: 'no-cache' })
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
     return;
   }

@@ -998,6 +998,7 @@ async function handleQuotesListClick(e) {
 function bindEvents() {
   // Header controls
   els.brandHomeBtn.addEventListener('click', () => {
+    document.querySelectorAll('.modal-backdrop:not(.hidden)').forEach(closeModal);
     uiState.activeCategory = 'ALL';
     uiState.searchQuery = '';
     els.searchInput.value = '';
@@ -1212,7 +1213,15 @@ function bindEvents() {
 // Register Service Worker for Offline PWA
 function registerServiceWorker() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
+    let refreshed = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshed) return;
+      refreshed = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      reg.update().catch(() => {});
+    }).catch((err) => {
       console.warn('Service Worker registration failed:', err);
     });
   }
