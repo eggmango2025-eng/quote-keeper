@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>拾句 — 隨身佳句集</title>
+  <meta name="description" content="隨時記錄好句、分類查閱、出處與心得，支援離線使用與 Google 雲端硬碟同步。">
+  <meta name="theme-color" content="#F7F4EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="拾句">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Sticky Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-seal" aria-hidden="true">拾句</div>
+          <div class="brand-text">
+            <h1>拾句</h1>
+            <span class="brand-subtitle" id="total-count-label">隨身佳句集</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="sync-pill" id="header-sync-btn" title="Google 雲端硬碟同步">
+            <span class="sync-dot" id="header-sync-dot"></span>
+            <span class="sync-pill-text" id="header-sync-text">雲端同步</span>
+          </button>
+          <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="切換深淺色主題" title="切換深淺色主題">
+            <svg id="theme-icon-sun" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-btn" id="open-settings-btn" aria-label="設定與雲端備份" title="設定與雲端備份">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="搜尋佳句內容、出處、心得或分類…"
+            autocomplete="off"
+            aria-label="搜尋佳句"
+          >
+          <button type="button" class="search-clear hidden" id="search-clear-btn" aria-label="清除搜尋">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Chips Bar -->
+      <nav class="category-bar" aria-label="分類篩選">
+        <div class="category-scroll" id="category-tabs"></div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="toolbar-strip">
+        <span class="result-summary" id="result-summary">共 0 則佳句</span>
+        <label class="sort-control">
+          <span class="sr-only">排序方式</span>
+          <select id="sort-select">
+            <option value="newest">最新記錄</option>
+            <option value="updated">最近修改</option>
+            <option value="oldest">最早記錄</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="quotes-grid" id="quotes-list" aria-live="polite"></section>
+
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-seal" aria-hidden="true">句</div>
+        <h2 id="empty-title">還沒有記下佳句</h2>
+        <p id="empty-desc">點擊右下角「記一句」，隨時收藏打動你的文字與心得。</p>
+        <button type="button" class="btn btn-primary" id="empty-action-btn">記下第一句</button>
+      </div>
+    </main>
+
+    <!-- Floating Add Button -->
+    <button type="button" class="fab" id="add-quote-fab" aria-label="新增佳句">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      <span>記一句</span>
+    </button>
+  </div>
+
+  <!-- Quote Add / Edit Modal -->
+  <div class="modal-backdrop hidden" id="quote-modal" role="dialog" aria-modal="true" aria-labelledby="quote-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="quote-modal-title">記下好句</h2>
+        <button type="button" class="icon-btn" data-close-modal="quote-modal" aria-label="關閉">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="quote-form" class="modal-body">
+        <input type="hidden" id="quote-id-input">
+
+        <div class="form-group">
+          <label for="quote-text-input">佳句內容 <span class="required">*</span></label>
+          <textarea
+            id="quote-text-input"
+            rows="4"
+            placeholder="寫下觸動你的句子…"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label>分類</label>
+            <button type="button" class="text-btn" id="inline-add-cat-toggle">＋ 快速新增分類</button>
+          </div>
+          <div class="chip-picker" id="form-category-picker"></div>
+          <div class="inline-cat-adder hidden" id="inline-cat-adder">
+            <input type="text" id="inline-cat-name" placeholder="輸入新分類名稱，例如：論語、佛經" maxlength="20">
+            <button type="button" class="btn btn-secondary btn-sm" id="inline-cat-save">新增</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="quote-source-input">出處</label>
+          <input
+            type="text"
+            id="quote-source-input"
+            placeholder="例如：金剛經・第十品、老子第八章、書名或作者"
+            maxlength="120"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="quote-note-input">個人心得 / 筆記</label>
+          <textarea
+            id="quote-note-input"
+            rows="3"
+            placeholder="當時為什麼記下這句？有什麼體悟或想法…"
+          ></textarea>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="quote-favorite-input">
+          <span>標記為精選收藏 ★</span>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger-ghost hidden" id="delete-quote-btn">刪除</button>
+          <div class="footer-right">
+            <button type="button" class="btn btn-ghost" data-close-modal="quote-modal">取消</button>
+            <button type="submit" class="btn btn-primary">儲存佳句</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Management Modal -->
+  <div class="modal-backdrop hidden" id="category-modal" role="dialog" aria-modal="true" aria-labelledby="category-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="category-modal-title">管理分類</h2>
+        <button type="button" class="icon-btn" data-close-modal="category-modal" aria-label="關閉">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <form id="category-form" class="category-editor-box">
+          <input type="hidden" id="category-edit-id">
+          <div class="form-group">
+            <label for="category-name-input" id="category-form-label">新增分類</label>
+            <div class="input-action-row">
+              <input type="text" id="category-name-input" placeholder="分類名稱（如：心經、詩詞、閱讀筆記）" maxlength="20" required>
+              <button type="submit" class="btn btn-primary" id="category-submit-btn">新增</button>
+              <button type="button" class="btn btn-ghost hidden" id="category-cancel-edit-btn">取消</button>
+            </div>
+          </div>
+          <div class="color-palette" id="category-color-palette" role="radiogroup" aria-label="選擇分類顏色"></div>
+        </form>
+
+        <div class="category-list" id="category-manage-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync & Backup Modal -->
+  <div class="modal-backdrop hidden" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="sync-modal-title">Google 雲端同步與備份</h2>
+        <button type="button" class="icon-btn" data-close-modal="sync-modal" aria-label="關閉">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body sync-modal-body">
+        <!-- Status Card -->
+        <div class="status-card">
+          <div class="status-row">
+            <span class="status-label">同步狀態</span>
+            <span class="status-value" id="sync-status-text">尚未連接</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">上次同步</span>
+            <span class="status-value" id="sync-last-time">從未同步</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">雲端檔案</span>
+            <span class="status-value mono" id="sync-filename-label">拾句集_備份.json</span>
+          </div>
+        </div>
+
+        <!-- Google Client ID Config -->
+        <div class="form-group">
+          <label for="google-client-id-input">Google OAuth Client ID</label>
+          <div class="input-action-row">
+            <input
+              type="text"
+              id="google-client-id-input"
+              placeholder="xxxxxxxx.apps.googleusercontent.com"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="btn btn-secondary" id="save-client-id-btn">儲存</button>
+          </div>
+          <p class="field-hint">只需在免費的 Google Cloud 建立一組「網頁應用程式」Client ID，資料將直接存於你自己的 Google 雲端硬碟。</p>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="auto-sync-checkbox">
+          <span>已連線時，新增或修改佳句後自動同步至雲端</span>
+        </label>
+
+        <div class="sync-action-row">
+          <button type="button" class="btn btn-primary btn-full" id="sync-now-btn">
+            連接並立即同步 Google 雲端硬碟
+          </button>
+          <button type="button" class="btn btn-ghost hidden" id="disconnect-drive-btn">中斷連線</button>
+        </div>
+
+        <details class="setup-accordion">
+          <summary>如何取得免費的 Google OAuth Client ID？（約 5 分鐘）</summary>
+          <ol class="setup-steps">
+            <li>前往 <strong>Google Cloud Console</strong> 建立專案，在「API 和服務 → 程式庫」啟用 <strong>Google Drive API</strong>。</li>
+            <li>在「OAuth 同意畫面」選擇「外部」，將你的 Gmail 加入「測試使用者」。</li>
+            <li>在「憑證 → 建立憑證 → OAuth 用戶端 ID」選擇「網頁應用程式」。</li>
+            <li>
+              在「已授權的 JavaScript 來源」貼上目前網址：
+              <div class="origin-copy-box">
+                <code id="current-origin-text"></code>
+                <button type="button" class="btn btn-secondary btn-sm" id="copy-origin-btn">複製</button>
+              </div>
+            </li>
+            <li>建立後複製 Client ID 貼到上方欄位即可！詳細圖文步驟請見專案內的 <code>SETUP_GUIDE.md</code>。</li>
+          </ol>
+        </details>
+
+        <hr class="divider">
+
+        <!-- Local Backup & Export -->
+        <div class="section-block">
+          <h3>本機備份與匯出</h3>
+          <p class="field-hint">即使尚未設定 Google 雲端硬碟，資料也會安全保存在手機本機，並可隨時匯出備份。</p>
+          <div class="backup-btn-grid">
+            <button type="button" class="btn btn-secondary" id="export-json-btn">匯出 JSON 備份</button>
+            <button type="button" class="btn btn-secondary" id="import-json-btn">匯入並合併備份</button>
+            <button type="button" class="btn btn-secondary" id="export-txt-btn">匯出純文字 (.txt)</button>
+          </div>
+          <input type="file" id="import-file-input" accept=".json,application/json" class="hidden">
+        </div>
+
+        <hr class="divider">
+
+        <!-- Install to Phone Home Screen -->
+        <div class="section-block">
+          <h3>放到手機桌面</h3>
+          <button type="button" class="btn btn-primary btn-full hidden" id="pwa-install-btn">安裝「拾句」到手機桌面</button>
+          <ul class="install-tips">
+            <li><strong>iPhone (Safari)</strong>：點擊下方「分享」圖示 → 選擇「加入主畫面」。</li>
+            <li><strong>Android (Chrome)</strong>：點擊右上角「⋮」→ 選擇「加到主畫面」或「安裝應用程式」。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
