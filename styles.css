@@ -108,9 +108,30 @@ html, body {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
+  padding: 2px 4px 2px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: opacity 0.15s, transform 0.12s;
+}
+
+.brand:hover {
+  opacity: 0.88;
+}
+
+.brand:active {
+  transform: scale(0.97);
+}
+
+.brand-text {
+  display: block;
 }
 
 .brand-seal {

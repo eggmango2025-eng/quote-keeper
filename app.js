@@ -34,6 +34,7 @@ let toastTimer = null;
 
 // DOM References
 const els = {
+  brandHomeBtn: document.getElementById('brand-home-btn'),
   totalCountLabel: document.getElementById('total-count-label'),
   headerSyncBtn: document.getElementById('header-sync-btn'),
   headerSyncDot: document.getElementById('header-sync-dot'),
@@ -996,6 +997,16 @@ async function handleQuotesListClick(e) {
 // Event Listeners
 function bindEvents() {
   // Header controls
+  els.brandHomeBtn.addEventListener('click', () => {
+    uiState.activeCategory = 'ALL';
+    uiState.searchQuery = '';
+    els.searchInput.value = '';
+    els.searchClearBtn.classList.add('hidden');
+    renderCategoryTabs();
+    renderQuotes();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   els.themeToggleBtn.addEventListener('click', toggleTheme);
   els.openSettingsBtn.addEventListener('click', () => {
     renderSyncUI();
